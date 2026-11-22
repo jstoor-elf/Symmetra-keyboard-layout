@@ -250,14 +250,16 @@ combo_t key_combos[] = {
 
 // NumWord, CapsWord and the main-board one-shot mods change state rather than emit a
 // character, so an accidental fire is disruptive. They get a tighter window than the
-// global COMBO_TERM, demanding a more deliberate simultaneous press. Matched on the
+// global COMBO_TERM, demanding a more deliberate simultaneous press. Backspace and
+// Delete are destructive, so they get the same tight window. Matched on the
 // key array rather than combo_index to avoid keeping a parallel enum in sync with
 // key_combos[].
 uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
   if (combo->keys == combo_num       || combo->keys == combo_caps_word ||
       combo->keys == combo_osm_lctl  || combo->keys == combo_osm_rctl  ||
       combo->keys == combo_osm_lsft  || combo->keys == combo_osm_rsft  ||
-      combo->keys == combo_osm_alt   || combo->keys == combo_osm_gui) {
+      combo->keys == combo_osm_alt   || combo->keys == combo_osm_gui   ||
+      combo->keys == combo_bspc      || combo->keys == combo_del) {
     return COMBO_TERM_STICKY;
   }
   return COMBO_TERM;
