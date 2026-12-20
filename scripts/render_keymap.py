@@ -129,7 +129,9 @@ LABEL_MAP: dict[str, str] = {
     "U_UNDO":      "Undo",      "U_REDO":     "Redo",
     "U_SEARCH":    "Find",      "U_MARK_ALL": "Select\nAll",
     "U_NUM_ENTER": "Enter", "U_NUM_SPACE": "Space",
-    "U_NUM_TGL": "", "U_NUM_ENT_ANC": "",
+    "U_NUM_TGL": "", "U_NUM_ENT_ANC": "", "U_NUM_EXIT": "Exit", "U_NUM_BSPC": "⌫", "U_NUM_TAB": "Tab", "U_NUM_TAB_ANC": "",
+    "U_NUM_DEL": "Del", "U_NUM_ESC": "Esc", "U_NUM_DEL_ANC_L": "", "U_NUM_DEL_ANC_R": "",
+    "U_NUM_EXIT_ANC_L": "", "U_NUM_EXIT_ANC_R": "",
     "U_FUNC_DEAC_L": "", "U_FUNC_DEAC_R": "", "U_SYS_DEAC_L": "", "U_SYS_DEAC_R": "",
     "SELLINE":  "Select Line",  "SELWBAK": "Select ←Word", "SELWORD": "Select Word→",
 
@@ -824,6 +826,11 @@ def _parse_action_chip(kc: str | None) -> tuple[str, str, str | None] | None:
     m = re.fullmatch(r"LT\((\w+),\s*([^)]+)\)", kc)
     if m: return ("lt",     _layer_label(m.group(1)), m.group(2).strip())
     if kc == "U_NUM_ENTER":  return ("numenter", "Enter",      None)
+    if kc == "U_NUM_EXIT":   return ("numenter", "Exit",       None)
+    if kc == "U_NUM_BSPC":   return ("numenter", "⌫",          None)
+    if kc == "U_NUM_TAB":    return ("numenter", "Tab",        None)
+    if kc == "U_NUM_DEL":    return ("numenter", "Del",        None)
+    if kc == "U_NUM_ESC":    return ("numenter", "Esc",        None)
     if kc == "U_NUM_SPACE":  return ("toggle",   "Space",      None)
     if kc == "U_OS_SEARCH":  return None
     if kc == "U_SCREENSHOT": return None

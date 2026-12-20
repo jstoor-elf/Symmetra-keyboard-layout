@@ -65,6 +65,16 @@ enum custom_keycodes {
   U_NUM_SPACE,
   U_NUM_TGL,
   U_NUM_ENT_ANC,
+  U_NUM_EXIT,
+  U_NUM_BSPC,
+  U_NUM_TAB,
+  U_NUM_TAB_ANC,
+  U_NUM_DEL,
+  U_NUM_DEL_ANC_L,
+  U_NUM_DEL_ANC_R,
+  U_NUM_ESC,
+  U_NUM_EXIT_ANC_L,
+  U_NUM_EXIT_ANC_R,
   U_SCREENSHOT,
   U_OS_SEARCH,
   U_EMOJIS,
@@ -129,6 +139,14 @@ const uint16_t PROGMEM combo_osm_gui[]   = {KC_Y,          KC_U,          COMBO_
 // Deactivation combos
 const uint16_t PROGMEM combo_num_ent[]   = {KC_9,          U_NUM_ENT_ANC, COMBO_END};
 const uint16_t PROGMEM combo_num_deac[]  = {U_NUM_SPACE,   U_NUM_TGL,     COMBO_END};
+// O+U position on NUM: Backspace, then leave NUM so further O+U keeps deleting on base.
+const uint16_t PROGMEM combo_num_exit[]  = {U_NUM_EXIT_ANC_L, U_NUM_EXIT_ANC_R, COMBO_END};
+// M+W position on NUM (W holds 8 there): Tab, then leave NUM.
+const uint16_t PROGMEM combo_num_tab[]   = {U_NUM_TAB_ANC, KC_8,          COMBO_END};
+// L+D position on NUM: Delete, then leave NUM.
+const uint16_t PROGMEM combo_num_del[]   = {U_NUM_DEL_ANC_L, U_NUM_DEL_ANC_R, COMBO_END};
+// E+I position on NUM (5 and 7 there): Escape, then leave NUM.
+const uint16_t PROGMEM combo_num_esc[]   = {KC_5,          KC_7,          COMBO_END};
 // Symbol combos: Space (T_L_IN) + right-side key
 const uint16_t PROGMEM combo_sym_circ[]  = {T_L_IN,        KC_J,          COMBO_END};
 const uint16_t PROGMEM combo_sym_at[]    = {T_L_IN,        KC_O,        COMBO_END};
@@ -202,7 +220,11 @@ combo_t key_combos[] = {
   COMBO(combo_osm_gui,   OSM(MOD_RGUI)),
   // Deactivation combos
   COMBO(combo_num_ent,   U_NUM_ENTER),
-  COMBO(combo_num_deac,  TG(NUM)),
+  COMBO(combo_num_deac,  U_NUM_EXIT),
+  COMBO(combo_num_exit,  U_NUM_BSPC),
+  COMBO(combo_num_tab,   U_NUM_TAB),
+  COMBO(combo_num_del,   U_NUM_DEL),
+  COMBO(combo_num_esc,   U_NUM_ESC),
   // Symbol combos via Space + right-side key
   COMBO(combo_sym_circ,  SE_CIRC),
   COMBO(combo_sym_at,    SE_AT),
@@ -259,7 +281,8 @@ uint16_t get_combo_term(uint16_t combo_index, combo_t *combo) {
       combo->keys == combo_osm_lctl  || combo->keys == combo_osm_rctl  ||
       combo->keys == combo_osm_lsft  || combo->keys == combo_osm_rsft  ||
       combo->keys == combo_osm_alt   || combo->keys == combo_osm_gui   ||
-      combo->keys == combo_bspc      || combo->keys == combo_del) {
+      combo->keys == combo_bspc      || combo->keys == combo_del      ||
+      combo->keys == combo_num_exit  || combo->keys == combo_num_del) {
     return COMBO_TERM_STICKY;
   }
   return COMBO_TERM;
@@ -286,9 +309,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
   [NUM] = LAYOUT_voyager(
     _DEAD_, _DEAD_,  _DEAD_,  _DEAD_,  _DEAD_,  _DEAD_,      /*|*/   _DEAD_,       _DEAD_,  _DEAD_,  _DEAD_,  _DEAD_,  _DEAD_,
-    _DEAD_, _OFF_,   _OFF_,   _OFF_,   _OFF_,   _OFF_,       /*|*/   _OFF_,        _OFF_,   _OFF_,   _OFF_,   _OFF_,   _DEAD_,
+    _DEAD_, _OFF_,   U_NUM_DEL_ANC_L, U_NUM_DEL_ANC_R, _OFF_, _OFF_, /*|*/ _OFF_,     _OFF_,   U_NUM_EXIT_ANC_L, U_NUM_EXIT_ANC_R, _OFF_, _DEAD_,
     _DEAD_, KC_6,    KC_4,    KC_2,    KC_0,    _OFF_,       /*|*/   _OFF_,        KC_1,    KC_3,    KC_5,    KC_7,    _DEAD_,
-    _DEAD_, _OFF_,   _OFF_,   _OFF_,   KC_8,    _OFF_,       /*|*/   _OFF_,        KC_9,    U_NUM_ENT_ANC, _OFF_,   _OFF_,   _DEAD_,
+    _DEAD_, _OFF_,   _OFF_,   U_NUM_TAB_ANC, KC_8, _OFF_,    /*|*/   _OFF_,        KC_9,    U_NUM_ENT_ANC, _OFF_,   _OFF_,   _DEAD_,
                                        _OFF_,   U_NUM_SPACE, /*|*/   U_NUM_TGL,    _OFF_
   ),
 
@@ -365,7 +388,7 @@ const HSV PROGMEM ledmap[][RGB_MATRIX_LED_COUNT] = {
     // Right side
     C_OFF, C_OFF, C_OFF, C_OFF, C_OFF, C_OFF,       // top row (dead)
     C_ORG, C_ORG, C_ORG, C_ORG, C_GRN, C_OFF,       // J Y REPEAT U COMMA(outer)
-    C_PRP, C_PRP, C_SLV, C_PRP, C_GRN, C_OFF,       // P H A I O(outer)
+    C_PRP, C_PRP, C_PRP, C_PRP, C_GRN, C_OFF,       // P H A E I(outer)
     C_PRP, C_PRP, C_PRP, C_PRP, C_GRN, C_OFF,       // K F ADIA OSLH DOT(outer)
     C_RED, C_RED                                    // T_R_IN, T_R_OUT
   },
@@ -725,6 +748,11 @@ bool process_pressed_keycode(uint16_t keycode) {
     case U_EMOJIS:       PERFORM_BY_OS(tap_code16(G(KC_DOT)),    tap_code16(C(G(KC_SPACE))));   break;
     case U_NUM_ENTER:    tap_code(KC_ENT);   layer_off(NUM);                                    return false;
     case U_NUM_SPACE:    tap_code(KC_SPC);   layer_off(NUM);                                    return false;
+    case U_NUM_EXIT:                         layer_off(NUM);                                    return false;
+    case U_NUM_BSPC:     tap_code(KC_BSPC);  layer_off(NUM);                                    return false;
+    case U_NUM_TAB:      tap_code(KC_TAB);   layer_off(NUM);                                    return false;
+    case U_NUM_DEL:      tap_code(KC_DEL);   layer_off(NUM);                                    return false;
+    case U_NUM_ESC:      tap_code(KC_ESC);   layer_off(NUM);                                    return false;
     case U_SE_LESS:      PERFORM_BY_OS(tap_code16(SE_LESS_WIN),  tap_code16(SE_LESS_MAC));      break;
     case U_SE_GRTR:      PERFORM_BY_OS(tap_code16(SE_GRTR_WIN),  tap_code16(SE_GRTR_MAC));      break;
     case U_SE_PIPE:      PERFORM_BY_OS(tap_code16(SE_PIPE_WIN),  tap_code16(SE_PIPE_MAC));      break;
@@ -758,6 +786,11 @@ bool process_pressed_keycode(uint16_t keycode) {
     case U_REPLACE:      PERFORM_BY_OS(tap_code16(C(KC_H)),      tap_code16(A(G(KC_F))));       break;
     case U_NUM_TGL:                                                                             return false;
     case U_NUM_ENT_ANC:                                                                         return false;
+    case U_NUM_EXIT_ANC_L:                                                                      return false;
+    case U_NUM_EXIT_ANC_R:                                                                      return false;
+    case U_NUM_TAB_ANC:                                                                         return false;
+    case U_NUM_DEL_ANC_L:                                                                       return false;
+    case U_NUM_DEL_ANC_R:                                                                       return false;
   }
   return true;
 }

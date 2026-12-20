@@ -3,7 +3,7 @@
 /* ######### TAPPING ######### */
 #undef TAPPING_TERM
 #define TAPPING_TERM 190
-#define TAPPING_TERM_THUMBS 250
+#define TAPPING_TERM_THUMBS 230
 #define TAPPING_TERM_PER_KEY
 #define PERMISSIVE_HOLD
 
@@ -13,7 +13,7 @@
 #define COMBO_TERM_PER_COMBO
 #define COMBO_TERM_STICKY 30
 
-/* ######### LAYER STATE ######### */
+/* ######### LAYER STATE ######### */ 
 #define LAYER_STATE_16BIT
 
 /* ######### WORD AND LINE SELECTION ######### */
