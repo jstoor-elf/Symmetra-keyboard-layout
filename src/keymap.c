@@ -84,7 +84,8 @@ enum custom_keycodes {
   U_FIND_NEXT,
   U_REPLACE,
   U_SRCH_SEL,
-  U_CAPS_LOCK
+  U_CAPS_LOCK,
+  U_ESC_OSM
 };
 
 typedef enum {
@@ -116,6 +117,8 @@ const uint16_t PROGMEM combo_bspc[]      = {KC_O,        KC_U,          COMBO_EN
 const uint16_t PROGMEM combo_del[]       = {KC_L,          KC_D,          COMBO_END};
 const uint16_t PROGMEM combo_tab[]       = {KC_M,          KC_W,          COMBO_END};
 const uint16_t PROGMEM combo_esc[]       = {KC_E,          KC_I,          COMBO_END};
+// Mirror of Esc: cancels pending one-shot mods without sending anything.
+const uint16_t PROGMEM combo_esc_osm[]   = {KC_N,          KC_R,          COMBO_END};
 const uint16_t PROGMEM combo_ent[]       = {KC_F,          SE_ADIA,       COMBO_END};
 const uint16_t PROGMEM combo_caps_word[] = {KC_T,          KC_A,          COMBO_END};
 const uint16_t PROGMEM combo_apos[]      = {KC_R,          KC_S,          COMBO_END};
@@ -201,6 +204,7 @@ combo_t key_combos[] = {
   COMBO(combo_del,       KC_DEL),
   COMBO(combo_tab,       KC_TAB),
   COMBO(combo_esc,       KC_ESC),
+  COMBO(combo_esc_osm,   U_ESC_OSM),
   COMBO(combo_ent,       KC_ENT),
   COMBO(combo_caps_word, CW_TOGG),
   COMBO(combo_apos,      SE_APOS),
@@ -748,6 +752,7 @@ bool process_pressed_keycode(uint16_t keycode) {
     case U_EMOJIS:       PERFORM_BY_OS(tap_code16(G(KC_DOT)),    tap_code16(C(G(KC_SPACE))));   break;
     case U_NUM_ENTER:    tap_code(KC_ENT);   layer_off(NUM);                                    return false;
     case U_NUM_SPACE:    tap_code(KC_SPC);   layer_off(NUM);                                    return false;
+    case U_ESC_OSM:      clear_oneshot_mods();                                                  return false;
     case U_NUM_EXIT:                         layer_off(NUM);                                    return false;
     case U_NUM_BSPC:     tap_code(KC_BSPC);  layer_off(NUM);                                    return false;
     case U_NUM_TAB:      tap_code(KC_TAB);   layer_off(NUM);                                    return false;

@@ -129,7 +129,7 @@ LABEL_MAP: dict[str, str] = {
     "U_UNDO":      "Undo",      "U_REDO":     "Redo",
     "U_SEARCH":    "Find",      "U_MARK_ALL": "Select\nAll",
     "U_NUM_ENTER": "Enter", "U_NUM_SPACE": "Space",
-    "U_NUM_TGL": "", "U_NUM_ENT_ANC": "", "U_NUM_EXIT": "Exit", "U_NUM_BSPC": "⌫", "U_NUM_TAB": "Tab", "U_NUM_TAB_ANC": "",
+    "U_NUM_TGL": "", "U_NUM_ENT_ANC": "", "U_NUM_EXIT": "Exit", "U_NUM_BSPC": "⌫", "U_ESC_OSM": "Esc OSM", "U_NUM_TAB": "Tab", "U_NUM_TAB_ANC": "",
     "U_NUM_DEL": "Del", "U_NUM_ESC": "Esc", "U_NUM_DEL_ANC_L": "", "U_NUM_DEL_ANC_R": "",
     "U_NUM_EXIT_ANC_L": "", "U_NUM_EXIT_ANC_R": "",
     "U_FUNC_DEAC_L": "", "U_FUNC_DEAC_R": "", "U_SYS_DEAC_L": "", "U_SYS_DEAC_R": "",
