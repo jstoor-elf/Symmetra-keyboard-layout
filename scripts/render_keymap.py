@@ -63,6 +63,7 @@ LAYER_LABELS = {
     "FUNC":     "Func",
     "NAV":      "Nav",
     "MOUSE":    "Mouse",
+    "WINDOW":   "Window",
     "SYS":      "Sys",
     "MOD":      "Mod",
     "SHORTCUT": "Shrtc",
@@ -115,6 +116,8 @@ LABEL_MAP: dict[str, str] = {
     "U_DOC_LEFT":    "Doc ←",    "U_DOC_DOWN":  "Doc ↓",
     "U_DOC_UP":      "Doc ↑",    "U_DOC_RIGHT": "Doc →",
     "U_WORD_LEFT":   "Word ←",   "U_WORD_RIGHT": "Word →",
+    "U_WIN_LEFT":    "Win ←",    "U_WIN_DOWN":  "Win ↓",
+    "U_WIN_UP":      "Win ↑",    "U_WIN_RIGHT": "Win →",
     "U_5_ROWS_DOWN": "5-Rows ↓", "U_5_ROWS_UP":  "5-Rows ↑",
 
     # Mouse
@@ -756,19 +759,6 @@ def _is_gapped_same_side(combo: dict) -> bool:
     return abs(p0["col"] - p1["col"]) >= 2
 
 
-def _is_3key_same_side(combo: dict) -> bool:
-    """True for a 3-key combo on one hand with no thumb, e.g. R·T·S. Its pairs are
-    already same-side combos of their own (R+T, T+S), so drawing it in that panel
-    would stack boxes; it gets its own panel instead."""
-    idxs = combo.get("led_indices", [])
-    if len(idxs) != 3:
-        return False
-    ps = [POSITIONS[i] for i in idxs]
-    if any(p["thumb"] for p in ps):
-        return False
-    return len({p["side"] for p in ps}) == 1
-
-
 def _gapped_combo_overlay(combo: dict, key_centers: dict[int, tuple[float, float]],
                           keys_y_off: float) -> str:
     """Box centered between the two gapped keys, labelled `KEY1+KEY2=OUT`."""
@@ -815,18 +805,6 @@ def _gapped_combo_overlay(combo: dict, key_centers: dict[int, tuple[float, float
             f'stroke="{uline_color}" stroke-width="2.0" stroke-linecap="square"/>'
         )
     return "\n".join(parts)
-
-
-def _three_key_combo_overlay(combo: dict, key_centers: dict[int, tuple[float, float]],
-                             keys_y_off: float) -> str:
-    """Same box as the gapped combos, spanning from the first to the last key across
-    the middle one (which, unlike in a gapped combo, is part of the trigger)."""
-    indices = [i for i in combo.get("led_indices", []) if i in key_centers]
-    if len(indices) < 3:
-        return ""
-    by_x  = sorted(indices, key=lambda i: key_centers[i][0])
-    outer = dict(combo, led_indices=[by_x[0], by_x[-1]])
-    return _gapped_combo_overlay(outer, key_centers, keys_y_off)
 
 
 # Action styles that get an underline under their combo label (stateful actions).
@@ -1204,7 +1182,7 @@ def _render_legend(canvas_w: int, margin: int) -> str:
     return "\n".join(parts)
 
 
-_RENDER_ORDER = ["ALPHA", "NUM", "FUNC", "SHORTCUT", "SYS", "NAV", "MOUSE"]
+_RENDER_ORDER = ["ALPHA", "NUM", "FUNC", "SHORTCUT", "SYS", "NAV", "MOUSE", "WINDOW"]
 
 def render_svg(ir: dict) -> str:
     layers  = sorted(ir["layers"],
@@ -1220,17 +1198,11 @@ def render_svg(ir: dict) -> str:
     same_side_combos   = [c for c in combos if c.get("side") in ("left", "right")
                           and not c.get("thumb_key_combo")
                           and id(c) not in _shortcut_ids
-                          and not _is_gapped_same_side(c)
-                          and not _is_3key_same_side(c)]
+                          and not _is_gapped_same_side(c)]
     gapped_combos      = [c for c in combos if c.get("side") in ("left", "right")
                           and not c.get("thumb_key_combo")
                           and id(c) not in _shortcut_ids
                           and _is_gapped_same_side(c)]
-    three_key_combos   = [c for c in combos if c.get("side") in ("left", "right")
-                          and not c.get("thumb_key_combo")
-                          and not c.get("thumb_3key_combo")
-                          and id(c) not in _shortcut_ids
-                          and _is_3key_same_side(c)]
     crossside_thumb_combos = [c for c in combos if c.get("side") == "both"
                               and all(i in _THUMB_LEDS for i in c.get("led_indices", []))]
     # Non-thumb cross-side combos sorted by highest key (smallest template y) first
@@ -1265,7 +1237,7 @@ def render_svg(ir: dict) -> str:
         combo_panels.append(("Alpha · Shortcut Combos", [], [], shortcut_combos))
         combo_panels_3k.append(([], []))
 
-    n_combo_panels = (len(combo_panels) + 4) if alpha_layer else 0
+    n_combo_panels = (len(combo_panels) + 3) if alpha_layer else 0
     total_h = (len(layers) + n_combo_panels) * (_LAYER_H + _LAYER_GAP) + 40 + _LEGEND_H
     parts = [
         f'<svg width="{_CANVAS_W}" height="{total_h}" viewBox="0 0 {_CANVAS_W} {total_h}" '
@@ -1321,27 +1293,6 @@ def render_svg(ir: dict) -> str:
         for combo in same_side_combos:
             if alpha_layer["name"] in combo["layers"]:
                 frag = _combo_overlay(combo, key_centers, keys_y_off)
-                if frag:
-                    parts.append(frag)
-        parts.append("</g>")
-
-        # Three-Key Same-Side Combos — three neighbouring keys on one hand (R·T·S,
-        # H·A·E), drawn like the gapped combos: one box from the first to the last
-        # key. The pairs inside them are combos of their own, so they get their own
-        # board; all three trigger keys are highlighted.
-        panel_offset += 1
-        yp = _LEGEND_H + (len(layers) - 1 + panel_offset) * (_LAYER_H + _LAYER_GAP)
-        tk_leds = {i for c in three_key_combos for i in c["led_indices"]}
-        tk_root = _render_combo_bg_panel(template_root, alpha_layer["keys"],
-                                         "Alpha · Three-Key Same-Side Combos",
-                                         highlight_leds=tk_leds,
-                                         highlight_color="#c8c8c8")
-        parts.append(f'<g transform="translate({_MARGIN},{yp})">')
-        for child in tk_root:
-            parts.append(ET.tostring(child, encoding="unicode"))
-        for combo in three_key_combos:
-            if alpha_layer["name"] in combo["layers"]:
-                frag = _three_key_combo_overlay(combo, key_centers, keys_y_off)
                 if frag:
                     parts.append(frag)
         parts.append("</g>")

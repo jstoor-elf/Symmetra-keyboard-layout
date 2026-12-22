@@ -28,6 +28,7 @@ enum layers {
   FUNC,
   NAV,
   MOUSE,
+  WINDOW,
   SYS,
   SHORTCUT
 };
@@ -85,7 +86,11 @@ enum custom_keycodes {
   U_REPLACE,
   U_SRCH_SEL,
   U_CAPS_LOCK,
-  U_ESC_OSM
+  U_ESC_OSM,
+  U_WIN_LEFT,
+  U_WIN_DOWN,
+  U_WIN_UP,
+  U_WIN_RIGHT
 };
 
 typedef enum {
@@ -130,16 +135,15 @@ const uint16_t PROGMEM combo_grv[]       = {KC_Q,          KC_W,          COMBO_
 const uint16_t PROGMEM combo_acut[]      = {KC_F,          SE_OSLH,       COMBO_END};
 // FUNC is reached by pressing both outer thumbs together.
 const uint16_t PROGMEM combo_func[]      = {T_L_OUT,       T_R_OUT,       COMBO_END};
-// One-shot mods, all on the home row. Ctrl/Shift keep a per-hand pair each; Alt and
-// Gui are the three-key spans of those pairs.
+// One-shot mods. Ctrl/Shift keep a per-hand pair each (home row); Alt and Gui are a
+// single gapped combo apiece.
 const uint16_t PROGMEM combo_osm_lctl[]  = {KC_R,          KC_T,          COMBO_END};
 const uint16_t PROGMEM combo_osm_rctl[]  = {KC_A,          KC_E,          COMBO_END};
 const uint16_t PROGMEM combo_osm_lsft[]  = {KC_T,          KC_S,          COMBO_END};
 const uint16_t PROGMEM combo_osm_rsft[]  = {KC_H,          KC_A,          COMBO_END};
-// Alt on the left hand, Gui on the right. The pairs inside them share a key (T, A), so
-// they never fire together: the three-key grip is free for its own modifier.
-const uint16_t PROGMEM combo_osm_alt[]   = {KC_R,          KC_T,          KC_S,     COMBO_END};
-const uint16_t PROGMEM combo_osm_gui[]   = {KC_H,          KC_A,          KC_E,     COMBO_END};
+// Alt and Gui are single gapped combos — Alt on the left hand, Gui on the right.
+const uint16_t PROGMEM combo_osm_alt[]   = {KC_L,          KC_C,          COMBO_END};
+const uint16_t PROGMEM combo_osm_gui[]   = {KC_Y,          KC_U,          COMBO_END};
 // Deactivation combos
 const uint16_t PROGMEM combo_num_ent[]   = {KC_9,          U_NUM_ENT_ANC, COMBO_END};
 const uint16_t PROGMEM combo_num_deac[]  = {U_NUM_SPACE,   U_NUM_TGL,     COMBO_END};
@@ -330,7 +334,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
   [NAV] = LAYOUT_voyager(
     _DEAD_, _DEAD_,  _DEAD_,  _DEAD_,  _DEAD_,  _DEAD_,  /*|*/   _DEAD_,    _DEAD_,      _DEAD_,        _DEAD_,      _DEAD_,       _DEAD_,
-    _DEAD_, _OFF_,   _OFF_,   _OFF_,   _OFF_,   _OFF_,   /*|*/   _OFF_,     U_DOC_LEFT,  U_DOC_DOWN,    U_DOC_UP,    U_DOC_RIGHT,  _DEAD_,
+    _DEAD_, TG(WINDOW), _OFF_,   _OFF_,   _OFF_,   _OFF_,   /*|*/   _OFF_,     U_DOC_LEFT,  U_DOC_DOWN,    U_DOC_UP,    U_DOC_RIGHT,  _DEAD_,
     _DEAD_, KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, _OFF_,   /*|*/   _OFF_,     KC_LEFT,     KC_DOWN,       KC_UP,       KC_RIGHT,     _DEAD_,
     _DEAD_, TG(MOUSE), SELWBAK, SELWORD, SELLINE, _OFF_, /*|*/   _OFF_,     U_WORD_LEFT, U_5_ROWS_DOWN, U_5_ROWS_UP, U_WORD_RIGHT, _DEAD_,
                                        _OFF_,   _OFF_,   /*|*/   _OFF_,     _OFF_
@@ -342,6 +346,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _DEAD_, KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, _OFF_,   /*|*/   _OFF_,   MS_LEFT, MS_DOWN, MS_UP,    MS_RGHT,   _DEAD_,
     _DEAD_, TG(MOUSE), _OFF_, _OFF_,   _OFF_,   _OFF_,   /*|*/   _OFF_,   _OFF_,   MS_WHLD, MS_WHLU,  _OFF_,   _DEAD_,
                                        _OFF_,   _OFF_,   /*|*/   MS_BTN1, MS_BTN2
+  ),
+
+  // Window management (AeroSpace), a child of NAV like MOUSE. The left hand makes
+  // the same grips as tmux on NAV; the layer adds Cmd. See window_arrow().
+  [WINDOW] = LAYOUT_voyager(
+    _DEAD_, _DEAD_,     _DEAD_,  _DEAD_,  _DEAD_,  _DEAD_,  /*|*/   _DEAD_,  _DEAD_,     _DEAD_,     _DEAD_,   _DEAD_,      _DEAD_,
+    _DEAD_, TG(WINDOW), _OFF_,   _OFF_,   _OFF_,   _OFF_,   /*|*/   _OFF_,   _OFF_,      _OFF_,      _OFF_,    _OFF_,       _DEAD_,
+    _DEAD_, KC_LGUI,    KC_LALT, KC_LCTL, KC_LSFT, _OFF_,   /*|*/   _OFF_,   U_WIN_LEFT, U_WIN_DOWN, U_WIN_UP, U_WIN_RIGHT, _DEAD_,
+    _DEAD_, _OFF_,      _OFF_,   _OFF_,   _OFF_,   _OFF_,   /*|*/   _OFF_,   _OFF_,      _OFF_,      _OFF_,    _OFF_,       _DEAD_,
+                                          _OFF_,   _OFF_,   /*|*/   _OFF_,   _OFF_
   ),
 
   [SYS] = LAYOUT_voyager(
@@ -431,7 +445,7 @@ const HSV PROGMEM ledmap[][RGB_MATRIX_LED_COUNT] = {
   [NAV] = {
     // Left side
     C_OFF, C_OFF,  C_OFF,  C_OFF,  C_OFF,  C_OFF,   // top row
-    C_OFF, C_OFF,  C_OFF,  C_OFF,  C_OFF,  C_OFF,   // all XXXXXXX
+    C_OFF, C_RED,  C_OFF,  C_OFF,  C_OFF,  C_OFF,   // TG(WINDOW)
     C_OFF, C_ORG,  C_ORG,  C_ORG,  C_ORG,  C_OFF,  // GUI ALT CTL SFT
     C_OFF, C_RED,  C_SLV,  C_SLV,  C_SLV,  C_OFF,  // TG(MOUSE) SELWBAK SELWORD SELLINE
     C_OFF, C_OFF,                                   // T_L_OUT, T_L_IN (active)
@@ -441,6 +455,21 @@ const HSV PROGMEM ledmap[][RGB_MATRIX_LED_COUNT] = {
     C_OFF, C_GRN, C_GRN, C_GRN, C_GRN, C_OFF,   // LEFT DOWN UP RIGHT
     C_OFF, C_PNK, C_PNK, C_PNK, C_PNK, C_OFF,   // WORD_LEFT 5DOWN 5UP WORD_RIGHT
     C_OFF, C_OFF                                   // _OFF_, _OFF_
+  },
+
+  [WINDOW] = {
+    // Left side
+    C_OFF, C_OFF,  C_OFF,  C_OFF,  C_OFF,  C_OFF,   // top row
+    C_OFF, C_RED,  C_OFF,  C_OFF,  C_OFF,  C_OFF,   // TG(WINDOW)->NAV
+    C_OFF, C_ORG,  C_ORG,  C_ORG,  C_ORG,  C_OFF,   // GUI ALT CTL SFT
+    C_OFF, C_OFF,  C_OFF,  C_OFF,  C_OFF,  C_OFF,
+    C_OFF, C_OFF,                                    // thumbs
+    // Right side
+    C_OFF, C_OFF,  C_OFF,  C_OFF,  C_OFF,  C_OFF,   // top row
+    C_OFF, C_OFF,  C_OFF,  C_OFF,  C_OFF,  C_OFF,
+    C_OFF, C_LBL,  C_LBL,  C_LBL,  C_LBL,  C_OFF,   // WIN LEFT DOWN UP RIGHT
+    C_OFF, C_OFF,  C_OFF,  C_OFF,  C_OFF,  C_OFF,
+    C_OFF, C_OFF                                     // thumbs
   },
 
   [MOUSE] = {
@@ -624,12 +653,12 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
 
 /* ######### LAYER STATE ######### */
 
-// MOUSE is a child of NAV: toggled on with TG(MOUSE) while NAV is held, but it
-// can never linger past the NAV hold. The moment NAV drops, MOUSE drops too, so
-// releasing the nav thumb always lands you on base regardless of sub-mode.
+// MOUSE and WINDOW are children of NAV: toggled on with TG(...) while NAV is held,
+// but they can never linger past the NAV hold. The moment NAV drops, they drop too,
+// so releasing the nav thumb always lands you on base regardless of sub-mode.
 layer_state_t layer_state_set_user(layer_state_t state) {
   if (!(state & (1UL << NAV))) {
-    state &= ~(1UL << MOUSE);
+    state &= ~((1UL << MOUSE) | (1UL << WINDOW));
   }
   return state;
 }
@@ -740,6 +769,24 @@ static void web_search_selection(void) {
                 SEND_STRING(SS_LGUI("ct") SS_DELAY(200) SS_LGUI("v") SS_TAP(X_ENTER)));
 }
 
+/* ######### WINDOW MANAGEMENT ######### */
+
+// WINDOW-layer arrows (Mac/AeroSpace). The held NAV modifiers pick the action,
+// mirroring tmux, and Cmd is added on top:
+//   Alt (R) [+Ctrl T / +Shift S]  -> Cmd+Alt[+Ctrl/+Shift]+arrow: focus / resize / swap
+//   Shift (S) alone               -> Cmd+Ctrl+Shift+arrow: send window to prev/next workspace
+//   nothing                       -> Cmd+Alt+Ctrl+Shift+arrow: step workspace
+static void window_arrow(uint16_t arrow) {
+  uint8_t mods = get_mods();
+  if (mods & MOD_MASK_ALT) {
+    tap_code16(G(arrow));
+  } else if (mods & MOD_MASK_SHIFT) {
+    tap_code16(C(G(arrow)));
+  } else {
+    tap_code16(HYPR(arrow));
+  }
+}
+
 /* ######### MAIN KEY PROCESSING ######### */
 
 bool process_pressed_keycode(uint16_t keycode) {
@@ -790,6 +837,10 @@ bool process_pressed_keycode(uint16_t keycode) {
     case U_FIND_PREV:    PERFORM_BY_OS(tap_code16(S(KC_F3)),     tap_code16(G(S(KC_G))));       break;
     case U_FIND_NEXT:    PERFORM_BY_OS(tap_code16(C(KC_G)),      tap_code16(G(KC_G)));          break;
     case U_REPLACE:      PERFORM_BY_OS(tap_code16(C(KC_H)),      tap_code16(A(G(KC_F))));       break;
+    case U_WIN_LEFT:     PERFORM_BY_OS(tap_code(KC_LEFT),        window_arrow(KC_LEFT));        return false;
+    case U_WIN_DOWN:     PERFORM_BY_OS(tap_code(KC_DOWN),        window_arrow(KC_DOWN));        return false;
+    case U_WIN_UP:       PERFORM_BY_OS(tap_code(KC_UP),          window_arrow(KC_UP));          return false;
+    case U_WIN_RIGHT:    PERFORM_BY_OS(tap_code(KC_RIGHT),       window_arrow(KC_RIGHT));       return false;
     case U_NUM_TGL:                                                                             return false;
     case U_NUM_ENT_ANC:                                                                         return false;
     case U_NUM_EXIT_ANC_L:                                                                      return false;
