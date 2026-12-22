@@ -130,15 +130,16 @@ const uint16_t PROGMEM combo_grv[]       = {KC_Q,          KC_W,          COMBO_
 const uint16_t PROGMEM combo_acut[]      = {KC_F,          SE_OSLH,       COMBO_END};
 // FUNC is reached by pressing both outer thumbs together.
 const uint16_t PROGMEM combo_func[]      = {T_L_OUT,       T_R_OUT,       COMBO_END};
-// One-shot mods. Ctrl/Shift keep a per-hand pair each (home row); Alt and Gui are a
-// single gapped combo apiece.
+// One-shot mods, all on the home row. Ctrl/Shift keep a per-hand pair each; Alt and
+// Gui are the three-key spans of those pairs.
 const uint16_t PROGMEM combo_osm_lctl[]  = {KC_R,          KC_T,          COMBO_END};
 const uint16_t PROGMEM combo_osm_rctl[]  = {KC_A,          KC_E,          COMBO_END};
 const uint16_t PROGMEM combo_osm_lsft[]  = {KC_T,          KC_S,          COMBO_END};
 const uint16_t PROGMEM combo_osm_rsft[]  = {KC_H,          KC_A,          COMBO_END};
-// Alt and Gui are single gapped combos — Alt on the left hand, Gui on the right.
-const uint16_t PROGMEM combo_osm_alt[]   = {KC_L,          KC_C,          COMBO_END};
-const uint16_t PROGMEM combo_osm_gui[]   = {KC_Y,          KC_U,          COMBO_END};
+// Alt on the left hand, Gui on the right. The pairs inside them share a key (T, A), so
+// they never fire together: the three-key grip is free for its own modifier.
+const uint16_t PROGMEM combo_osm_alt[]   = {KC_R,          KC_T,          KC_S,     COMBO_END};
+const uint16_t PROGMEM combo_osm_gui[]   = {KC_H,          KC_A,          KC_E,     COMBO_END};
 // Deactivation combos
 const uint16_t PROGMEM combo_num_ent[]   = {KC_9,          U_NUM_ENT_ANC, COMBO_END};
 const uint16_t PROGMEM combo_num_deac[]  = {U_NUM_SPACE,   U_NUM_TGL,     COMBO_END};
